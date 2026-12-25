@@ -20,11 +20,16 @@ function Refresh-Path {
 }
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Write-Utf8($path, $text) { [IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false))) }   # no BOM
-function Download($url, $dest) {
-    if (Test-Path $dest) { Write-Host "  already have $(Split-Path $dest -Leaf)"; return }
+function Download($url, $dest, $sha256) {
+    if ((Test-Path $dest) -and (Get-FileHash $dest -Algorithm SHA256).Hash -eq $sha256.ToUpper()) {
+        Write-Host "  already have $(Split-Path $dest -Leaf)"; return
+    }
     Write-Host "  downloading $(Split-Path $dest -Leaf)..."
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$dest.part"
-    Move-Item "$dest.part" $dest
+    if ((Get-FileHash "$dest.part" -Algorithm SHA256).Hash -ne $sha256.ToUpper()) {
+        throw "$(Split-Path $dest -Leaf) didn't match its expected checksum, so it wasn't used. Try again later."
+    }
+    Move-Item "$dest.part" $dest -Force
 }
 
 # ---------------------------------------------------------------------------
@@ -77,7 +82,7 @@ $nvidia = Get-CimInstance Win32_VideoController | Where-Object { $_.Name -like "
 if ($nvidia) {
     Step "NVIDIA graphics card found: installing GPU support (about 1.5 GB)"
     & $vpy -m pip uninstall -y onnxruntime
-    & $vpy -m pip install "onnxruntime-gpu[cuda,cudnn]" nvidia-cublas-cu12 nvidia-cudnn-cu12
+    & $vpy -m pip install "onnxruntime-gpu[cuda,cudnn]==1.32.0" "nvidia-cublas-cu12==12.9.2.10" "nvidia-cudnn-cu12==9.29.0.40"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "GPU packages failed; using the processor instead." -ForegroundColor Yellow
         & $vpy -m pip install onnxruntime
@@ -90,9 +95,9 @@ if ($nvidia) {
 Step "Downloading models"
 New-Item -ItemType Directory -Force -Path "$here\models" | Out-Null
 & $vpy -c "import openwakeword.utils as u; u.download_models()"
-Download "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx" "$here\models\kokoro-v1.0.onnx"
-Download "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin" "$here\models\voices-v1.0.bin"
-Download "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx" "$here\models\speaker_id.onnx"
+Download "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx" "$here\models\kokoro-v1.0.onnx" "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"
+Download "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin" "$here\models\voices-v1.0.bin" "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+Download "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx" "$here\models\speaker_id.onnx" "6928c40c3b5c695352998c261cb6f2250c4e52a991e324c0f63c2e10fe7c31f8"
 & $vpy -c "from faster_whisper import download_model; download_model('small.en'); print('speech model ready')"
 
 Step "Installing the audio switching module"

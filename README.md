@@ -39,10 +39,9 @@ commands don't cover goes to **Claude Code** on your own Claude account.
   to *your* account, so requests count toward your plan's usage. Make sure your use fits
   [Anthropic's terms](https://www.anthropic.com/legal).
 - **It gives an AI control of your PC.** Claude can run PowerShell commands when you ask it
-  to do things. `tools/no_delete_hook.py` blocks deleting, overwriting, shutting down and
-  similar commands. It's a strong guard, **not a guarantee**: treat Jarvis like giving
-  someone access to your keyboard. Don't run it on a work machine or anywhere with data you
-  can't afford to lose.
+  to do things. See [Security](#security) for what's in place. It's a strong set of guards,
+  **not a guarantee**: treat Jarvis like giving someone access to your keyboard. Don't run it
+  on a work machine or anywhere with data you can't afford to lose.
 - **Microphone:** a decent mic near where you sit. If the TV is loud and far from you,
   the echo cancelling does a lot, but a closer mic helps most.
 
@@ -115,9 +114,43 @@ locally and run PowerShell tools in `tools/`. Anything else goes to a persistent
 tools by following `CLAUDE.md`. Replies are spoken with Kokoro. WebRTC echo cancellation
 (via livekit) removes what your PC is playing from the mic.
 
-Everything Jarvis learns about you stays in this folder: `voices.json`, `cache/`
-(wake-word recordings), `config.json` and the log. None of it is uploaded anywhere except
-the text of your requests, which goes to Claude. `.gitignore` keeps all of it out of git.
+Everything Jarvis learns about you stays in this folder (see [Security](#security));
+`.gitignore` keeps all of it out of git.
+
+## Security
+
+The risks of a voice assistant that runs commands, and what Jarvis does about each:
+
+- **Tricked by content (prompt injection).** A web page, search result or something on
+  screen could contain instructions aimed at Claude. `CLAUDE.md` tells Claude to treat all of
+  that as information only, and `tools/no_delete_hook.py` (a Claude Code hook that checks every
+  action before it runs) limits what a tricked Claude could do anyway:
+  - nothing that deletes, wipes or overwrites files;
+  - no network from the shell (no downloading or uploading); web pages only through Claude's
+    own fetch tool, and web addresses that look like they're carrying data out are refused;
+  - no running anything except Jarvis's own tools: no scripts it wrote or downloaded, no
+    encoded or built-up commands, no installers;
+  - no scheduled tasks, startup entries, new users, firewall, antivirus or permission changes,
+    no shutting down the PC and no stopping Jarvis;
+  - it can only write new reminder files, and only read files inside the Jarvis folder.
+  The hook is pattern-based, so treat it as a strong seatbelt, not a sandbox. If the hook
+  itself fails to run, every action is blocked.
+- **Someone else talking to it.** Once anyone has done "learn my voice", a voice Jarvis
+  doesn't recognise only gets simple local commands (volume, pause, timers): nothing goes to
+  Claude, and no sleep or shutdown (`"unknown_voices": "full"` in config.json turns this off).
+  Shutting down or restarting always needs a spoken yes. A video saying "Hey Jarvis" is
+  ignored when its sound comes from your own speakers.
+- **Stremio's player connection** listens only on 127.0.0.1 and only accepts that origin, so
+  websites can't use it, but any program already running on your PC could control Stremio
+  through it.
+- **What it stores.** Voiceprints (`voices.json`), wake-word recordings and up to 5 recent
+  screenshots (`cache/`), your Spotify login token (`.spotify_token`), and a log of what you
+  said (`jarvis.log`, capped at about 15 MB). It all stays in the Jarvis folder; only the text
+  of requests that need Claude is sent to Anthropic.
+- **Installing.** Python packages are pinned to tested versions and the downloaded models are
+  checked against SHA-256 checksums. Claude Code comes from Anthropic's official installer.
+
+Found a problem? Please open an issue rather than posting details publicly if it's serious.
 
 ## Credits and licences
 

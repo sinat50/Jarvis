@@ -169,6 +169,9 @@ MIC_GAIN = float(CONFIG.get("mic_gain", MIC_GAIN))
 KOKORO_VOICE = CONFIG.get("voice", {}).get("kokoro_voice", KOKORO_VOICE)
 KOKORO_SPEED = float(CONFIG.get("voice", {}).get("speed", KOKORO_SPEED))
 EXTRA_HOTWORDS = list(CONFIG.get("hotwords", []))   # names you use a lot (apps, games, places)
+# Voices Jarvis doesn't know (once anyone has done "learn my voice"): "basic" = only simple local
+# commands (volume, pause, timers...), nothing sent to Claude and no shutdown/sleep; "full" = anything.
+UNKNOWN_VOICES = str(CONFIG.get("unknown_voices", "basic")).lower()
 
 class State:
     paused = False
@@ -196,10 +199,12 @@ def set_status(status: str) -> None:
 RATE = 16000
 CHUNK = 1280  # 80 ms, what openWakeWord expects
 
+import logging.handlers  # noqa: E402
+# The log holds what you've said to Jarvis: keep it bounded (5 MB, plus 2 older files).
 logging.basicConfig(
-    filename=LOG_PATH,
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[logging.handlers.RotatingFileHandler(LOG_PATH, maxBytes=5_000_000, backupCount=2, encoding="utf-8")],
 )
 log = logging.getLogger("jarvis")
 
@@ -3323,7 +3328,12 @@ def main():
         else:
             set_status("Working")
             reply = None
+            stranger = UNKNOWN_VOICES != "full" and STATE.speaker is None and bool(load_voices()["people"])
             routine = find_routine(text)
+            if stranger and routine and any(("power" in st or "claude" in st) for st in routine[1].get("steps", [])):
+                log.info("Unknown voice asked for routine %r: not allowed", routine[0])
+                speak("I don't recognise your voice, so I can't do that. Say learn my voice first.")
+                routine, text = None, ""
             if routine:
                 try:
                     reply = run_routine(routine[0], routine[1], claude) or None
@@ -3345,6 +3355,10 @@ def main():
                     speak(reply)
                 Conversation.note_action(text, reply or "done")
                 text, reply = rest, None
+            if stranger and text and (reply is None or reply.startswith("__CONFIRM__")):
+                log.info("Unknown voice: %r needs Claude or power, not allowed", text)
+                speak("I don't recognise your voice, so I can only do simple things. Say learn my voice first.")
+                text = ""
             if not text:
                 pass
             elif reply and reply.startswith("__CONFIRM__"):

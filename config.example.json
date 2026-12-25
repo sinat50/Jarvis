@@ -15,6 +15,7 @@
   "voice": { "kokoro_voice": "bm_george", "speed": 0.95 },
   "games_outside_steam": [],
   "call_apps": ["discord"],
+  "unknown_voices": "basic",
   "hotwords": [],
   "stremio_always_connect": false,
   "repair_shortcuts": false,

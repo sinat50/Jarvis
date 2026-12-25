@@ -1,17 +1,18 @@
-# Core
-numpy
-sounddevice
-soundcard
-openwakeword
-faster-whisper
-scikit-learn          # trains the "your voice" wake-word check
-kokoro-onnx           # Jarvis's voice
-onnxruntime           # replaced by onnxruntime-gpu on NVIDIA cards (setup.ps1 does this)
-edge-tts              # backup online voice
-pyttsx3               # last-resort Windows voice
-pystray
-pillow
-livekit               # WebRTC echo cancellation
-websocket-client      # talking to Stremio's player
-spotipy               # Spotify
-comtypes
+# Versions known to work together (Windows, Python 3.12). Pinned so an install gets exactly these.
+numpy==2.5.5
+sounddevice==0.5.6
+soundcard==0.4.6
+openwakeword==0.6.0
+faster-whisper==1.2.1
+ctranslate2==4.9.3
+scikit-learn==1.10.0   # trains the "your voice" wake-word check
+kokoro-onnx==0.6.1     # Jarvis's voice
+onnxruntime==1.32.0    # replaced by onnxruntime-gpu on NVIDIA cards (setup.ps1 does this)
+edge-tts==7.4.2        # backup online voice
+pyttsx3==2.99          # last-resort Windows voice
+pystray==0.19.5
+pillow==13.0.0
+livekit==1.4.0         # WebRTC echo cancellation
+websocket-client==1.9.2  # talking to Stremio's player
+spotipy==2.26.0        # Spotify
+comtypes==1.5.0
