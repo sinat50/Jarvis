@@ -1,0 +1,19 @@
+{
+  "_help": "How Jarvis picks a stream in Stremio. Shows: limit per hour of runtime (a 30-minute episode gets half), but never below series_min_limit_gb. Movies: one limit for the whole movie. arrow_seek_seconds must match Stremio's Settings > Player > Controls > Seek duration (arrow key).",
+  "series_max_gb_per_hour": 1.5,
+  "series_min_limit_gb": 0.8,
+  "movie_max_gb": 4.0,
+  "min_gb_per_hour": 0.3,
+  "preferred_quality": "1080p",
+  "prefer_embedded_subtitles": true,
+  "min_seeders": 3,
+  "avoid": [
+    "CAM",
+    "HDCAM",
+    "TS",
+    "TELESYNC",
+    "TELECINE",
+    "SCR"
+  ],
+  "arrow_seek_seconds": 10
+}

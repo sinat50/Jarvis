@@ -1,0 +1,23 @@
+# Your own setup and data: never commit these
+config.json
+voices.json
+jarvis_prefs.json
+timers.json
+spotify_config.json
+.spotify_cache*
+.cache*
+reminders_inbox/
+cache/
+models/
+.claude/settings.json
+.claude/settings.local.json
+*.log
+*.part
+
+# Python / build
+.venv/
+__pycache__/
+*.pyc
+*.exe
+*.o
+.spotify_token

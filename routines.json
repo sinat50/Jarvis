@@ -1,0 +1,146 @@
+{
+  "_help": "Each routine: the phrases that trigger it, then steps run in order. Step types: display (tv/pc/extend/both), audio (tv/desk or part of a device name), open, url (a link like steam://open/bigpicture or a website), close, minimize, maximize, volume (0-100), media (playpause/next/previous/stop), power (sleep/lock/screenoff), wait (seconds), claude (any instruction for Claude), say (what Jarvis says at the end), move_to_tv / move_to_main (an app's window), app_audio ({\"app\": \"Stremio\", \"device\": \"tv\"} sends just that app's sound somewhere; device \"default\" resets it).",
+  "movie time": {
+    "phrases": [
+      "movie time",
+      "movie mode",
+      "movie night",
+      "time for a movie",
+      "let's watch something"
+    ],
+    "steps": [
+      {
+        "open": "Stremio"
+      },
+      {
+        "move_to_tv": "Stremio"
+      },
+      {
+        "app_audio": {
+          "app": "Stremio",
+          "device": "tv"
+        }
+      },
+      {
+        "say": "Stremio is up on the TV, sir."
+      }
+    ]
+  },
+  "gaming time": {
+    "phrases": [
+      "gaming time",
+      "gaming mode",
+      "game time"
+    ],
+    "steps": [
+      {
+        "display": "tv"
+      },
+      {
+        "audio": "tv"
+      },
+      {
+        "open": "Steam"
+      },
+      {
+        "say": "Steam is up on the TV, sir."
+      }
+    ]
+  },
+  "work mode": {
+    "phrases": [
+      "work mode",
+      "back to work",
+      "desk mode",
+      "i'm at my desk"
+    ],
+    "steps": [
+      {
+        "display": "extend"
+      },
+      {
+        "audio": "desk"
+      },
+      {
+        "say": "Back at your desk, sir."
+      }
+    ]
+  },
+  "good night": {
+    "phrases": [
+      "good night",
+      "goodnight",
+      "i'm going to bed",
+      "night jarvis",
+      "shut it down for the night"
+    ],
+    "steps": [
+      {
+        "display": "extend"
+      },
+      {
+        "audio": "desk"
+      },
+      {
+        "say": "Good night, sir. Putting the computer to sleep."
+      },
+      {
+        "power": "sleep"
+      }
+    ]
+  },
+  "gamer mode": {
+    "phrases": [
+      "initiate gamer mode",
+      "gamer mode",
+      "start gamer mode",
+      "activate gamer mode",
+      "engage gamer mode",
+      "big picture mode"
+    ],
+    "steps": [
+      {
+        "display": "tv"
+      },
+      {
+        "audio": "tv"
+      },
+      {
+        "wait": 2
+      },
+      {
+        "url": "steam://open/bigpicture"
+      },
+      {
+        "say": "Gamer mode engaged, sir."
+      }
+    ]
+  },
+  "exit gamer mode": {
+    "phrases": [
+      "exit gamer mode",
+      "end gamer mode",
+      "stop gamer mode",
+      "leave gamer mode",
+      "gamer mode off",
+      "disengage gamer mode"
+    ],
+    "steps": [
+      {
+        "url": "steam://close/bigpicture"
+      },
+      {
+        "wait": 1
+      },
+      {
+        "display": "extend"
+      },
+      {
+        "audio": "desk"
+      },
+      {
+        "say": "Gamer mode off. Back at your desk, sir."
+      }
+    ]
+  }
+}

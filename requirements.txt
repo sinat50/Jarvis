@@ -1,0 +1,17 @@
+# Core
+numpy
+sounddevice
+soundcard
+openwakeword
+faster-whisper
+scikit-learn          # trains the "your voice" wake-word check
+kokoro-onnx           # Jarvis's voice
+onnxruntime           # replaced by onnxruntime-gpu on NVIDIA cards (setup.ps1 does this)
+edge-tts              # backup online voice
+pyttsx3               # last-resort Windows voice
+pystray
+pillow
+livekit               # WebRTC echo cancellation
+websocket-client      # talking to Stremio's player
+spotipy               # Spotify
+comtypes

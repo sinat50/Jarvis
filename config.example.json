@@ -1,0 +1,22 @@
+{
+  "_help": "Copy this to config.json (setup.ps1 does it for you) and fill it in. Device names are PART of the Windows sound output name; see them with: powershell -File tools\\set_audio.ps1 -List",
+  "owner": { "name": "" },
+  "location": "",
+  "audio_devices": {
+    "tv": "",
+    "desk_speakers": "",
+    "monitor": "",
+    "headphones": "",
+    "jarvis_voice": ""
+  },
+  "audio_device_aliases": { "kitchen": "" },
+  "desk_monitor_model": "",
+  "mic_gain": 1.0,
+  "voice": { "kokoro_voice": "bm_george", "speed": 0.95 },
+  "games_outside_steam": [],
+  "call_apps": ["discord"],
+  "hotwords": [],
+  "stremio_always_connect": false,
+  "repair_shortcuts": false,
+  "notes_for_claude": ""
+}
