@@ -36,7 +36,7 @@ def settings():
     d = {"series_max_gb_per_hour": 1.5, "movie_max_gb": 4.0, "min_gb_per_hour": 0.3, "preferred_quality": "1080p", "min_seeders": 3,
          "avoid": ["CAM", "HDCAM", "TS", "TELESYNC", "TELECINE", "SCR"]}
     try:
-        with open(os.path.join(HERE, "stremio_settings.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "stremio_settings.json"), encoding="utf-8-sig") as f:
             d.update({k: v for k, v in json.load(f).items() if not k.startswith("_")})
     except Exception:
         pass

@@ -246,7 +246,7 @@ def pronounce(text: str) -> str:
     global _pron
     if _pron is None:
         try:
-            with open(PRONUNCIATIONS_PATH, encoding="utf-8") as fh:
+            with open(PRONUNCIATIONS_PATH, encoding="utf-8-sig") as fh:
                 _pron = {k: v for k, v in json.load(fh).items() if k and v and not k.startswith("_")}
         except Exception:
             _pron = {}
@@ -301,7 +301,7 @@ PREFS_PATH = os.path.join(HERE, "jarvis_prefs.json")
 
 def load_prefs() -> dict:
     try:
-        with open(PREFS_PATH, encoding="utf-8") as f:
+        with open(PREFS_PATH, encoding="utf-8-sig") as f:
             return json.load(f)
     except Exception:
         return {}
@@ -338,7 +338,7 @@ def _com_init() -> None:
 
 
 def jarvis_speaker():
-    """Find Jarvis's own output (e.g. the ASUS monitor) fresh every time, so it comes back
+    """Find Jarvis's own output (e.g. the desk monitor's speakers) fresh every time, so it comes back
     as soon as the monitor is on again. Returns a soundcard speaker or None (= default)."""
     if not JARVIS_OUTPUT:
         return None
@@ -1372,7 +1372,7 @@ def norm(text: str) -> str:
 
 def load_routines() -> dict:
     try:
-        with open(ROUTINES_PATH, encoding="utf-8") as f:
+        with open(ROUTINES_PATH, encoding="utf-8-sig") as f:
             data = json.load(f)
         return {k: v for k, v in data.items() if not k.startswith("_") and isinstance(v, dict)}
     except Exception as e:
@@ -1574,7 +1574,7 @@ def mixer_command(t: str):
 
     # move <app>('s window) to the TV / my monitor  (like Win+Shift+Arrow)
     m = re.fullmatch(r"(?:please |can you |could you )?(?:move|put|drag|throw|shift|switch|bring) (?:the )?(.+?)(?:'s)?(?: window)? "
-                     r"(?:over )?(?:to|onto|on) (?:the |my )?(tv|television|telly|monitor|main (?:screen|monitor)|computer monitor|asus|"
+                     r"(?:over )?(?:to|onto|on) (?:the |my )?(tv|television|telly|monitor|main (?:screen|monitor)|computer monitor|"
                      r"desk(?:top)? (?:screen|monitor)|other (?:screen|monitor)|second (?:screen|monitor)|pc screen)(?: screen)?", t)
     if m and not re.search(r"\b(?:audio|sound|voice|speakers?|headphones?)\b", t) \
             and not re.fullmatch(NOT_AN_APP + r"|everything|it", m.group(1).strip()):
@@ -1592,6 +1592,8 @@ def mixer_command(t: str):
 
     # send <app> (audio) to <device>
     m = re.fullmatch(r"(?:send|move|put|switch|play|route|output) (?:the )?(.+?) (?:audio |sound )?(?:to|on|through|out of) (?:the |my )?(.+?)", t)
+    if m and t.startswith("play ") and not re.search(r"\b(audio|sound)\b", t):
+        m = None   # "play skyrim on the tv" launches the game; only "play X's sound on Y" is about sound
     if m and not re.fullmatch(NOT_AN_APP, m.group(1).strip()):
         dev_word = m.group(2).strip()
         dev = OUTPUT_ALIASES.get(dev_word) or OUTPUT_ALIASES.get(re.sub(r"\s+(?:speakers?|audio)$", "", dev_word))
@@ -1813,7 +1815,7 @@ def media_command(t: str):
         if secs:
             step = 10
             try:
-                with open(os.path.join(HERE, "stremio_settings.json"), encoding="utf-8") as f:
+                with open(os.path.join(HERE, "stremio_settings.json"), encoding="utf-8-sig") as f:
                     step = int(json.load(f).get("arrow_seek_seconds", 10)) or 10
             except Exception:
                 pass
@@ -2264,10 +2266,12 @@ def _quick_command_one(text: str):
         name = re.sub(r"\s+(?:app|application|window|program)$", "", name)
         if not name:
             return None
+        strict = ["-Strict"] if re.match(r"^(?:please |can you |could you |hey )?(?:play|put on)\b", t) else []
         if tv:
+            if not run_tool("open_app.ps1", "-Name", name, "-CheckOnly", *strict):
+                return None   # not an app or game: don't switch your screens for nothing
             run_tool("set_display.ps1", "-Mode", "tv")
             wait_for_tv_audio(TV_AUDIO)
-        strict = ["-Strict"] if re.match(r"^(?:please |can you |could you |hey )?(?:play|put on)\b", t) else []
         if run_tool("open_app.ps1", "-Name", name, *strict):
             return f"Opening {name}" + (" on the TV." if tv else ".")
         if not tv and re.match(r"^(?:please |can you |could you )?(?:play|put on)\b", t) and os.path.exists(os.path.join(HERE, ".spotify_token")):
@@ -2852,7 +2856,7 @@ KNOWN_COMMANDS = [
 def hotwords() -> str:
     words = list(BASE_HOTWORDS)
     try:
-        with open(os.path.join(HERE, "app_overrides.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "app_overrides.json"), encoding="utf-8-sig") as f:
             words += [k for k in json.load(f) if not k.startswith("_")]
     except Exception:
         pass

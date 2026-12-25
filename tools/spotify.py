@@ -36,7 +36,7 @@ def client(interactive=False):
     import spotipy
     from spotipy.oauth2 import SpotifyPKCE
     try:
-        with open(CONFIG, encoding="utf-8") as f:
+        with open(CONFIG, encoding="utf-8-sig") as f:
             cid = json.load(f)["client_id"].strip()
     except Exception:
         say("Spotify isn't set up yet, sir. The client ID is missing.", False)

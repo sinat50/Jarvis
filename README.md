@@ -56,7 +56,9 @@ commands don't cover goes to **Claude Code** on your own Claude account.
 3. Open a terminal, run `claude` once and sign in, then type `/exit`.
 4. Start Jarvis from the Desktop shortcut. It also starts when you log in. A tray icon shows
    its state (blue listening, yellow hearing you, green working, purple in a call).
-5. Say **"Hey Jarvis, learn my voice"** and follow the prompts.
+5. Say **"Hey Jarvis, learn my voice"** and follow the prompts. Once anyone has taught it
+   their voice, a half-heard "Hey Jarvis" from a voice it doesn't know is ignored (that's what
+   stops TV dialogue waking it), so everyone in the house who uses it should do this once.
 
 ### Spotify (optional, Premium)
 Create an app at [developer.spotify.com](https://developer.spotify.com/dashboard) with the
@@ -94,8 +96,9 @@ Jarvis controls Stremio's player through a local debugging connection that only 
 connections from your own PC. When Jarvis starts Stremio, he switches it on. To have it on
 however Stremio is started, set `"stremio_always_connect": true` in config.json. That adds
 one per-app WebView2 setting to your user registry (undo it with
-`.venv\Scripts\python.exe tools\stremio_policy.py --undo`). Stream picking works with
-whatever add-ons you have installed in Stremio.
+`.venv\Scripts\python.exe tools\stremio_policy.py --undo`). Automatic stream picking
+needs add-ons whose stream list shows each stream's file size; otherwise Jarvis opens the
+title and leaves the choice to you.
 
 ### Optional launchers
 `launcher/` has the C source for two tiny launchers: `Jarvis.exe` (starts Jarvis without a
